@@ -1,0 +1,25 @@
+# Read only at startup:
+#   kubectl rollout restart -n observability deploy/grafana
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-datasources
+  namespace: observability
+data:
+  datasources.yaml: |
+    apiVersion: 1
+
+    prune: true
+
+    datasources:
+      - name: Prometheus
+        type: prometheus
+        uid: prometheus
+        access: proxy
+        url: http://prometheus.observability.svc:9090
+        isDefault: true
+        editable: false
+        jsonData:
+          timeInterval: 15s # = scrape_interval
+          httpMethod: POST
+          prometheusType: Prometheus
