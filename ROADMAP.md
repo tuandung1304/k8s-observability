@@ -32,7 +32,7 @@ Each phase pairs an observability topic with the Kubernetes concepts it requires
 
 ## 5. Storage and database
 
-- [ ] PersistentVolume, PVC, and StorageClass for Prometheus and Grafana
+- [x] PersistentVolume, PVC, and StorageClass for Prometheus
 - [ ] Database as a StatefulSet, seeded with a large dataset via a Job
 - [ ] Database metrics (exporter)
 

@@ -126,7 +126,7 @@ Phía Prometheus Operator, hai cách này tương ứng **PodMonitor** và **Ser
 ## CLI phổ biến
 
 ```bash
-kubectl port-forward -n observability deploy/prometheus 9090:9090
+kubectl port-forward -n observability svc/prometheus 9090:9090
 # http://localhost:9090/targets             → trạng thái từng target, lỗi scrape gần nhất
 # http://localhost:9090/service-discovery   → label trước/sau relabel
 
@@ -140,10 +140,13 @@ promtool check config /tmp/p.yml
 
 # Reload sau khi sửa ConfigMap
 kubectl apply -f k8s/observability/prometheus-config.yaml
-kubectl exec -n observability deploy/prometheus -- wget -qO- --post-data= localhost:9090/-/reload
+# Mỗi replica giữ config riêng: phải reload từng Pod
+for p in $(kubectl get pod -n observability -l app=prometheus -o name); do
+  kubectl exec -n observability "$p" -- wget -qO- --post-data= localhost:9090/-/reload
+done
 
 # Log lỗi SD (thường là RBAC)
-kubectl logs -n observability deploy/prometheus | grep -i forbidden
+kubectl logs -n observability -l app=prometheus --prefix | grep -i forbidden
 ```
 
 ```promql
@@ -170,4 +173,4 @@ sum by (pod) (process_resident_memory_bytes{app="core"})
 - **Label `pod` có cardinality tăng theo số lần deploy.** Mỗi rollout sinh tên Pod mới, tức series mới. Với retention ngắn thì ổn; với lưu trữ dài hạn, nên gộp bỏ `pod` bằng recording rule.
 - **Annotation là opt-in đơn giản nhưng không kiểm soát được.** Bất kỳ ai sửa được Deployment đều tự đưa Pod vào Prometheus (kèm cardinality của họ). ServiceMonitor/PodMonitor của Prometheus Operator cho phép đội platform kiểm soát qua RBAC trên CRD và `namespaceSelector`.
 - **Tự viết config vs Prometheus Operator / kube-prometheus-stack.** Viết tay giúp hiểu rõ SD và relabel, đủ dùng cho vài job. Operator đổi config thành CRD, tự reload, có sẵn dashboard và alert cho cluster, nhưng thêm một lớp trừu tượng và hàng chục CRD phải hiểu khi có sự cố.
-- **Prometheus vẫn là single point.** Một replica, `emptyDir`: Pod bị xoá là mất dữ liệu. PVC, HA (hai replica scrape giống nhau) và lưu trữ dài hạn (Thanos, Mimir) là những bước tiếp theo.
+- **PVC giữ dữ liệu, chưa phải HA.** Chạy bằng StatefulSet với PVC thì Pod bị xoá vẫn còn dữ liệu, nhưng node giữ volume chết là Prometheus ngừng. HA là hai replica scrape giống nhau, mỗi replica một PVC; client phía trước (Thanos Query, Promxy) gộp và loại trùng, vì gọi thẳng qua Service sẽ nhận dữ liệu lệch nhau giữa các replica. Lưu trữ dài hạn dùng Thanos hoặc Mimir.

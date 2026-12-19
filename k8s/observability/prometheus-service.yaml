@@ -15,3 +15,21 @@ spec:
       port: 9090
       targetPort: web
       protocol: TCP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: prometheus-headless
+  namespace: observability
+  labels:
+    app: prometheus
+spec:
+  type: ClusterIP
+  clusterIP: None
+  selector:
+    app: prometheus
+  ports:
+    - name: web
+      port: 9090
+      targetPort: web
+      protocol: TCP

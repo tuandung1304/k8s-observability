@@ -1,6 +1,8 @@
 # After editing, apply and hot-reload:
 #   kubectl apply -f k8s/observability/prometheus-config.yaml
-#   kubectl exec -n observability deploy/prometheus -- wget -qO- --post-data= localhost:9090/-/reload
+#   for p in $(kubectl get pod -n observability -l app=prometheus -o name); do
+#     kubectl exec -n observability "$p" -- wget -qO- --post-data= localhost:9090/-/reload
+#   done
 apiVersion: v1
 kind: ConfigMap
 metadata:
