@@ -1,0 +1,13 @@
+# Entry point for the whole lab: kubectl apply -k k8s/
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - namespaces.yaml
+  - apps
+  - observability
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: k8s-observability
+    includeSelectors: false

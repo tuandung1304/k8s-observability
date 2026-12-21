@@ -1,6 +1,3 @@
-# Build & load image:
-#   docker build -t core:0.1.0 ./apps/core
-#   kind load docker-image core:0.1.0 --name k8s-observability
 apiVersion: apps/v1
 kind: Deployment
 metadata:

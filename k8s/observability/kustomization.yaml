@@ -1,0 +1,30 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - prometheus-rbac.yaml
+  - prometheus-service.yaml
+  - prometheus-statefulset.yaml
+  - node-exporter-daemonset.yaml
+  - grafana-deployment.yaml
+
+configMapGenerator:
+  - name: prometheus-config
+    namespace: observability
+    files:
+      - prometheus.yml=config/prometheus.yml
+  - name: grafana-datasources
+    namespace: observability
+    files:
+      - datasources.yaml=config/grafana-datasources.yaml
+  - name: grafana-dashboard-providers
+    namespace: observability
+    files:
+      - dashboards.yaml=config/grafana-dashboard-providers.yaml
+  - name: grafana-dashboards
+    namespace: observability
+    files:
+      - dashboards/core-red.json
+      - dashboards/nodes-use.json
+    options:
+      disableNameSuffixHash: true

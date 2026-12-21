@@ -1,8 +1,3 @@
-# kubectl apply -f k8s/observability/grafana-datasources.yaml -f k8s/observability/grafana-dashboard-providers.yaml
-# kubectl create configmap grafana-dashboards -n observability --from-file=k8s/observability/dashboards/ \
-#   --dry-run=client -o yaml | kubectl apply --server-side -f -
-# kubectl apply -f k8s/observability/grafana-deployment.yaml
-# kubectl port-forward -n observability svc/grafana
 apiVersion: apps/v1
 kind: Deployment
 metadata:

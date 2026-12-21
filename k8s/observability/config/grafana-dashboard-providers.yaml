@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: default
+    folder: Kubernetes Observability
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30
+    allowUiUpdates: true # UI edits are overwritten by the file
+    options:
+      path: /var/lib/grafana-dashboards

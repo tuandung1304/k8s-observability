@@ -1,6 +1,3 @@
-# Apply first, before anything that lives in these namespaces:
-#   kubectl apply -f k8s/namespaces.yaml
-#
 # Pod Security Admission levels: privileged < baseline < restricted
 #   enforce: reject Pods that violate the level
 #   warn:    accept, but print a warning to the client

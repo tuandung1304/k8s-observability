@@ -1,5 +1,3 @@
-# Apply before the Prometheus StatefulSet:
-#   kubectl apply -f k8s/observability/prometheus-rbac.yaml
 # Verify what the ServiceAccount can do:
 #   kubectl auth can-i list pods -n apps --as=system:serviceaccount:observability:prometheus
 #   kubectl auth can-i list pods -n kube-system --as=system:serviceaccount:observability:prometheus

@@ -1,5 +1,3 @@
-# Apply after the namespace, before any workload:
-#   kubectl apply -f k8s/apps/resource-policy.yaml
 # Check usage against the quota:
 #   kubectl describe resourcequota -n apps
 #   kubectl describe limitrange -n apps

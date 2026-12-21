@@ -1,4 +1,3 @@
-# kubectl apply -f k8s/observability/prometheus-service.yaml
 apiVersion: v1
 kind: Service
 metadata:
