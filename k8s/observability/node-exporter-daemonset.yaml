@@ -16,13 +16,17 @@ spec:
     spec:
       hostNetwork: true
       hostPID: true
+      tolerations:
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
+          effect: NoSchedule
       containers:
         - name: node-exporter
           image: prom/node-exporter:v1.12.1
           args:
-            - '--path.procfs=/host/proc'
-            - '--path.sysfs=/host/sys'
-            - '--path.rootfs=/host/root'
+            - "--path.procfs=/host/proc"
+            - "--path.sysfs=/host/sys"
+            - "--path.rootfs=/host/root"
           ports:
             - containerPort: 9100
               hostPort: 9100
