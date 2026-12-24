@@ -1,0 +1,36 @@
+# Apps connect to postgres.apps.svc:5432
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: apps
+  labels:
+    app: postgres
+spec:
+  type: ClusterIP
+  selector:
+    app: postgres
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres
+      protocol: TCP
+---
+# Stable per-Pod DNS: postgres-0.postgres-headless.apps.svc
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-headless
+  namespace: apps
+  labels:
+    app: postgres
+spec:
+  type: ClusterIP
+  clusterIP: None
+  selector:
+    app: postgres
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres
+      protocol: TCP

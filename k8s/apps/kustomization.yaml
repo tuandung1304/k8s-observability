@@ -7,3 +7,12 @@ resources:
   - resource-policy.yaml
   - core-deployment.yaml
   - core-service.yaml
+  - postgres-service.yaml
+  - postgres-statefulset.yaml
+
+secretGenerator:
+  - name: postgres-credentials
+    envs:
+      - secrets/postgres.env
+    options:
+      disableNameSuffixHash: true
