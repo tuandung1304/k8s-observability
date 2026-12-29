@@ -5,10 +5,9 @@ namespace: apps
 
 resources:
   - resource-policy.yaml
-  - core-deployment.yaml
-  - core-service.yaml
   - postgres-service.yaml
   - postgres-statefulset.yaml
+  - ../../apps/core/k8s
 
 secretGenerator:
   - name: postgres-credentials

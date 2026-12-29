@@ -11,3 +11,4 @@ coverage
 !.env.example
 Dockerfile
 .dockerignore
+k8s
