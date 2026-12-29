@@ -12,3 +12,4 @@ coverage
 Dockerfile
 .dockerignore
 k8s
+helm

@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: {{ .Release.Name }}
+spec:
+  replicas: {{ .Values.replicas }}
+  # Immutable after creation; must match template labels
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}
+  # Zero-downtime rollout: add 1 new Pod before removing an old one
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  # New Pod must stay Ready this long before counting as available
+  minReadySeconds: 5
+  # Mark rollout as failed (not rolled back) if stuck this long
+  progressDeadlineSeconds: 120
+  revisionHistoryLimit: 5
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}
+      # Opt-in for the "kubernetes-pods" scrape job
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: {{ .Values.containerPort | quote }}
+        prometheus.io/path: /metrics
+    spec:
+      # Budget for preStop sleep + app draining after SIGTERM
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: {{ .Release.Name }}
+          image: "{{ required "image.repository is required" .Values.image.repository }}:{{ required "image.tag is required" .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.containerPort }}
+          env:
+            - name: PORT
+              value: {{ .Values.containerPort | quote }}
+            {{- range $name, $value := .Values.env }}
+            - name: {{ $name }}
+              value: {{ $value | quote }}
+            {{- end }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          lifecycle:
+            preStop:
+              # Delay SIGTERM until endpoints/kube-proxy stop routing to this Pod
+              sleep:
+                seconds: 5
+          startupProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            periodSeconds: 2
+            failureThreshold: 15
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: http
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            periodSeconds: 10
+            failureThreshold: 3

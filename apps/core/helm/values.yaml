@@ -1,0 +1,5 @@
+replicas: 5
+
+image:
+  repository: core
+  tag: 0.1.0
